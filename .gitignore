@@ -9,3 +9,6 @@
 *.sav
 *.pb
 *.csv
+/hemg_images/
+/final_enhanced_model.kera/
+/augmented_train_data/
