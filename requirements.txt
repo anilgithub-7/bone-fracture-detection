@@ -1,0 +1,12 @@
+streamlit==1.29.0
+tensorflow==2.16.1  # Updated to current stable version
+numpy==1.26.4  # Compatible with TensorFlow 2.16
+pillow==10.3.0
+pandas==2.2.1
+matplotlib==3.8.3
+scikit-learn==1.4.2
+transformers==4.40.1
+torch==2.3.0+cpu  # CPU version
+accelerate==0.29.1
+opencv-python-headless==4.9.0.80
+protobuf==4.25.3  # Updated protobuf version

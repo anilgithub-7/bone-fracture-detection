@@ -1,0 +1,11 @@
+*.keras
+*.h5
+*.hdf5
+*.pkl
+*.pt
+*.pth
+*.joblib
+*.onnx
+*.sav
+*.pb
+*.csv
