@@ -1,3 +1,6 @@
+# Create the .gitignore file
+cat > .gitignore << 'EOF'
+# Model files
 *.keras
 *.h5
 *.hdf5
@@ -8,9 +11,23 @@
 *.onnx
 *.sav
 *.pb
+
+# Data files
 *.csv
-/hemg_images/
-/final_enhanced_model.kera/
-/augmented_train_data/
-/final_enhanced_model.kera/
-/tfenv/
+
+# Image directories
+hemg_images/
+augmented_train_data/
+final_enhanced_model.kera/
+
+# Virtual environments
+tfenv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# System files
+.DS_Store
+Thumbs.db
+EOF
