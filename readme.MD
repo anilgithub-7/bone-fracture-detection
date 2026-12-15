@@ -1,66 +1,83 @@
 # Bone Fracture Detection with TensorFlow
 
-This project uses deep learning (TensorFlow/Keras) to detect bone fractures from medical images. It includes scripts for model training, evaluation, and GPU diagnostics.
+A TensorFlow/Keras pipeline for detecting fractures in X-ray images:
+augmentation, class-distribution analysis, staged training and training-history
+plots.
 
-## Project Structure
+## Read this before citing any result
 
-- `app.py` — Main application (if applicable)
-- `train_model.py` — Model training script
-- `test.py` — GPU/CPU diagnostic and TensorFlow environment check
-- `dataset.py` — Dataset loading and preprocessing
-- `requirements.txt` — Python dependencies
-- `*.keras`, `*.h5` — Saved Keras models
-- `augmented_train_data/` — Augmented training images
-- `hemg_images/` — Original images
-- `*.csv` — Training and test dataset splits
-- `*.png` — Training history and data distribution plots
+**This repository reports no evaluation metrics, and this section exists so
+that absence is not mistaken for an oversight.**
 
-## Setup Instructions
+Training was run — `enhanced_training_history.png`,
+`training_history_improved.png`, `class_distribution.png` and
+`data_validation.png` are all outputs of real runs, and `train_model.py`
+computes AUC during training. But no accuracy, AUC, sensitivity, dataset size
+or class balance has ever been written down, and the dataset is not included,
+so the numbers cannot be reproduced from what is here.
 
-### 1. Install Python 3.11.x
-- Download from [python.org](https://www.python.org/downloads/release/python-3110/)
-- Add Python to PATH during installation
+For a *medical* classifier that gap matters more than for anything else,
+because the questions a reviewer will ask first are exactly the ones this
+repository cannot answer.
 
-### 2. Create and Activate a Virtual Environment
+### What an evaluation here has to report
+
+Accuracy is the wrong headline metric for this problem.
+
+- **Sensitivity at a fixed specificity.** Missing a fracture and over-calling
+  one carry very different costs, so a single accuracy figure hides the
+  trade-off that actually matters clinically.
+- **A test split held out by patient, not by image.** Several X-rays often come
+  from the same patient. Splitting by image puts the same patient on both sides
+  and inflates the score by rewarding the model for recognising patients rather
+  than fractures. This is the most common way medical imaging results end up
+  misleading, and nothing in this repository documents which kind of split was
+  used.
+- **Per-class recall and a confusion matrix**, not just an aggregate.
+- **Dataset size, source and class balance.**
+
+Until those are run and recorded, treat this as a training pipeline, not as a
+working classifier.
+
+## What is here
+
+| File | Purpose |
+|---|---|
+| `train_model.py` | Staged training with augmentation, class-balance analysis and history plots |
+| `dataset.py` | Dataset loading and preprocessing |
+| `app.py` | Inference application |
+| `test.py` | TensorFlow / GPU environment diagnostic — **not a test suite** |
+| `test2.py` | A second diagnostic script |
+| `*.png` | Training history and data distribution plots from real runs |
+
+**The dataset is not committed.** `train_model.py` expects
+`train_dataset.csv` and `test_dataset.csv` in the working directory, pointing
+at image paths. Neither the CSVs nor the images are in this repository, so
+training cannot be reproduced from a fresh clone without supplying them.
+
+## Setup
+
+Python 3.11; TensorFlow's Windows GPU support does not extend past it.
+
 ```powershell
 py -3.11 -m venv venv
 .\venv\Scripts\activate
-```
-
-### 3. Install Dependencies
-```powershell
 pip install -r requirements.txt
+python test.py          # confirms whether TensorFlow sees a GPU
+python train_model.py   # needs train_dataset.csv and test_dataset.csv
 ```
 
-### 4. (Optional) Setup Conda Environment
-```powershell
-conda create -n tfenv python=3.11
-conda activate tfenv
-pip install -r requirements.txt
-```
+GPU training needs CUDA 11.8 and cuDNN 8.6. It runs on CPU, slowly.
 
-### 5. Install CUDA and cuDNN for GPU Support
-- [CUDA Toolkit 11.8](https://developer.nvidia.com/cuda-11-8-0-download-archive)
-- [cuDNN 8.6](https://developer.nvidia.com/rdp/cudnn-archive)
-- Ensure your NVIDIA drivers are up to date
+## Known rough edges
 
-### 6. Run GPU Diagnostic
-```powershell
-python test.py
-```
+- **No metrics**, as above.
+- **`test.py` and `test2.py` are diagnostics, not tests**, and their names mean
+  pytest will try to collect and import them.
+- **No dataset provenance** — the source and licence of the X-ray images are not
+  recorded, which for medical data is a problem in its own right.
 
-## Training the Model
-```powershell
-python train_model.py
-```
+## Licence
 
-## Testing and Evaluation
-- Use `test.py` to check TensorFlow and GPU setup
-- Use your own evaluation scripts or notebooks for model inference
-
-## Notes
-- Ensure your hardware supports GPU acceleration (NVIDIA GPU required)
-- Adjust paths and filenames as needed for your dataset
-
-## License
-This project is for educational and research purposes.
+MIT, per [LICENSE](LICENSE). This is research and educational code; it is not a
+medical device and must not be used to make clinical decisions.
